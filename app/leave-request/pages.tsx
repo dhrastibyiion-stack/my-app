@@ -1,24 +1,22 @@
 import { useState, useMemo, ChangeEvent, FormEvent } from "react";
-import DatePicker from "react-datepicker";
-import { useLeaveRequests } from "../../context/leave request";
-import { useAuth } from "../../context/auth";
-import { useMembers } from "../../context/members";
+import { useLeaveRequests } from "../context/leave request";
+import { useAuth } from "../context/auth";
+import { useMembers } from "../context/members";
 import "./LeaveRequestPage.css";
-import "react-datepicker/dist/react-datepicker.css";
 
 type LeaveRequestState = {
   employeeName: string;
   leaveType: "Casual" | "Sick" | "UnPaid";
-  startDate: Date | null;
-  endDate: Date | null;
+  startDate: string;
+  endDate: string;
   reason: string;
 };
 
 const emptyLeaveRequest: LeaveRequestState = {
   employeeName: "",
   leaveType: "Casual",
-  startDate: null,
-  endDate: null,
+  startDate: "",
+  endDate: "",
   reason: "",
 };
 
@@ -35,25 +33,20 @@ const LeaveRequestPage = () => {
 
   const [filterEmployeeName, setFilterEmployeeName] = useState("");
   const [filterLeaveType, setFilterLeaveType] = useState("");
-  const [filterFromDate, setFilterFromDate] = useState<Date | null>(null);
-  const [filterToDate, setFilterToDate] = useState<Date | null>(null);
+  const [filterFromDate, setFilterFromDate] = useState("");
+  const [filterToDate, setFilterToDate] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
 
   const leaveDays = useMemo(() => {
     if (!form.startDate || !form.endDate) return 0;
-    const from = form.startDate;
-    const to = form.endDate;
+    const from = new Date(form.startDate);
+    const to = new Date(form.endDate);
     const diffMs = to.getTime() - from.getTime();
     if (diffMs < 0) return 0;
     return Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
   }, [form.startDate, form.endDate]);
 
-  const formatDate = (date: Date | null) => (date ? date.toISOString().split("T")[0] : "");
-
-  const formatDateDisplay = (value: string) => {
-    if (!value) return "";
-    return value.split("T")[0];
-  };
+  const formatDateDisplay = (value: string) => value ? value.split("T")[0] : "";
 
   const badgeClass = (status: string) => {
     switch (status) {
@@ -70,12 +63,11 @@ const LeaveRequestPage = () => {
 
   const filteredRequests = useMemo(() => {
     return leaveRequests.filter((req) => {
-      if (filterEmployeeNam e && req.requesterName !== filterEmployeeName) return false;
+      if (filterEmployeeName && req.requesterName !== filterEmployeeName) return false;
       if (filterLeaveType && req.leaveType !== filterLeaveType) return false;
       if (filterStatus && req.status !== filterStatus) return false;
-      if (filterFromDate && req.startDate < formatDateDisplay(filterFromDate.toISOString()))
-        return false;
-      if (filterToDate && req.endDate > formatDateDisplay(filterToDate.toISOString())) return false;
+      if (filterFromDate && req.startDate < filterFromDate) return false;
+      if (filterToDate && req.endDate > filterToDate) return false;
       return true;
     });
   }, [
@@ -129,8 +121,8 @@ const LeaveRequestPage = () => {
         leaveType: form.leaveType,
         days: leaveDays || 1,
         reason: form.reason.trim(),
-        startDate: formatDate(form.startDate),
-        endDate: formatDate(form.endDate),
+        startDate: form.startDate,
+        endDate: form.endDate,
         companyId: user?.companyId,
       });
 
@@ -196,30 +188,26 @@ const LeaveRequestPage = () => {
           <div className="leave-form-row">
             <div className="leave-field">
               <label htmlFor="startDate">From Date</label>
-              <DatePicker
+              <input
                 id="startDate"
-                selected={form.startDate}
-                onChange={(date) =>
-                  handleChange({ target: { name: "startDate", value: date } } as React.ChangeEvent<HTMLInputElement>)
-                }
+                name="startDate"
+                type="date"
                 className={`leave-input${errors.startDate ? " leave-input-error" : ""}`}
-                dateFormat="dd-MM-yyyy"
-                placeholderText="dd-mm-yyyy"
+                value={form.startDate}
+                onChange={handleChange}
               />
               {errors.startDate && <span className="leave-error">{errors.startDate}</span>}
             </div>
 
             <div className="leave-field">
               <label htmlFor="endDate">To Date</label>
-              <DatePicker
+              <input
                 id="endDate"
-                selected={form.endDate}
-                onChange={(date) =>
-                  handleChange({ target: { name: "endDate", value: date } } as React.ChangeEvent<HTMLInputElement>)
-                }
+                name="endDate"
+                type="date"
                 className={`leave-input${errors.endDate ? " leave-input-error" : ""}`}
-                dateFormat="dd-MM-yyyy"
-                placeholderText="dd-mm-yyyy"
+                value={form.endDate}
+                onChange={handleChange}
               />
               {errors.endDate && <span className="leave-error">{errors.endDate}</span>}
             </div>
@@ -310,29 +298,25 @@ const LeaveRequestPage = () => {
           <div className="leave-form-row">
             <div className="leave-field">
               <label htmlFor="filterFromDate">From Date</label>
-              <DatePicker
+              <input
                 id="filterFromDate"
-                selected={filterFromDate}
-                onChange={(date) => setFilterFromDate(date)}
+                name="filterFromDate"
+                type="date"
                 className="leave-input"
-                dateFormat="dd-MM-yyyy"
-                placeholderText="dd-mm-yyyy"
-                isClearable
-                allowSameDay
+                value={filterFromDate}
+                onChange={(e) => setFilterFromDate(e.target.value)}
               />
             </div>
 
             <div className="leave-field">
               <label htmlFor="filterToDate">To Date</label>
-              <DatePicker
+              <input
                 id="filterToDate"
-                selected={filterToDate}
-                onChange={(date) => setFilterToDate(date)}
+                name="filterToDate"
+                type="date"
                 className="leave-input"
-                dateFormat="dd-MM-yyyy"
-                placeholderText="dd-mm-yyyy"
-                isClearable
-                allowSameDay
+                value={filterToDate}
+                onChange={(e) => setFilterToDate(e.target.value)}
               />
             </div>
 
@@ -343,8 +327,8 @@ const LeaveRequestPage = () => {
                 onClick={() => {
                   setFilterEmployeeName("");
                   setFilterLeaveType("");
-                  setFilterFromDate(null);
-                  setFilterToDate(null);
+                  setFilterFromDate("");
+                  setFilterToDate("");
                   setFilterStatus("");
                 }}
               >

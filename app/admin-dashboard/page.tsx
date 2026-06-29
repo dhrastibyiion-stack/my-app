@@ -10,6 +10,7 @@ import { useLeaveRequests } from "../context/leave request";
 import { useTimeTracking } from "../context/timetracking";
 import { RequestStatus, UserRole } from "../config/constants";
 import { registerMemberAsUser } from "../context/auth/utils/authUtils";
+import ProtectedRoute from "../components/protected-route";
 import "../dashboard/admin-dashboard/admin-dashboard.css";
 
 type TaskCreateState = {
@@ -133,7 +134,8 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="admin-dashboard">
+    <ProtectedRoute allowedRoles={["admin"]}>
+      <div className="admin-dashboard">
       <aside className="admin-sidebar">
         <div className="admin-brand">
           <div className="brand-badge">A</div>
@@ -420,7 +422,8 @@ const AdminDashboard = () => {
           </section>
         )}
       </main>
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 };
 

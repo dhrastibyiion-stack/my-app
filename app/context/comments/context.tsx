@@ -6,7 +6,7 @@ import {
   addCommentRequest,
   deleteCommentRequest,
   refreshComments,
-} from "./actions";
+} from "./action";
 
 import type { CommentsContextValue } from "./CommentsContext";
 

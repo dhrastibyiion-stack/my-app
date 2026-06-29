@@ -2,8 +2,13 @@
 
 .pm-layout {
   display: flex;
-  min-height: 100vh;
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: linear-gradient(135deg, #f0f4ff, #f8fafc);
+  z-index: 999;
 }
 
 .pm-layout .pm-sidebar {

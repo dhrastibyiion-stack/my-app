@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Task, TaskStatus } from '../config/constants';
 
@@ -159,11 +160,11 @@ export const useTasks = (companyId?: string, createdBy?: string) => {
     },
   });
 
-  const getDeletedTasks = async (): Promise<Task[]> => {
+  const getDeletedTasks = useCallback(async (): Promise<Task[]> => {
     const stored = localStorage.getItem(STORAGE_KEY);
     let tasks: Task[] = stored ? JSON.parse(stored) : [];
     return tasks.filter((t) => t.deletedAt);
-  };
+  }, []);
 
   return {
     tasks: query.data ?? [],

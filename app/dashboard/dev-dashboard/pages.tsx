@@ -1,19 +1,19 @@
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useAuth } from "../../context/auth";
-import { useTasks } from "../../context/tasks";
-import { useMembers } from "../../context/members";
-import { useProjects } from "../../context/projects";
-import { useLeaveRequests } from "../../context/leave request";
-import { useTimeTracking } from "../../context/timeTracking";
-import { TaskStatus } from "../../config/constants";
-import type { Task } from "../../context/tasks/taskcontext";
-import type { LeaveRequest } from "../../context/leave request/leaverequestcontext";
-import type { TimeLog } from "../../context/timetracking/timetrackingcontext";
-import CommentDialog from "../../CommentDialog";
-import "../leaveRequests/LeaveRequests.css";
-import "../../TaskCard.css";
-import LeaveRequestPage from "../leave-request/pages";
+import { useAuth } from "@/app/context/auth";
+import { useTasks } from "@/app/context/tasks";
+import { useMembers } from "@/app/context/members";
+import { useProjects } from "@/app/context/projects";
+import { useLeaveRequests } from "@/app/context/leave request";
+import { useTimeTracking } from "@/app/context/timetracking";
+import { TaskStatus } from "@/app/config/constants";
+import type { Task } from "@/app/context/tasks/taskcontext";
+import type { LeaveRequest } from "@/app/context/leave request/leaverequestcontext";
+import type { TimeLog } from "@/app/context/timetracking/timetrackingcontext";
+import CommentDialog from "@/app/CommentDialog/pages";
+import "@/app/dashboard/leaveRequests/LeaveRequests.css";
+import "@/app/TaskCard.css";
+import LeaveRequestPage from "@/app/leave-request/pages";
 
 const DeveloperDashboard = () => {
   const { user, role, logout } = useAuth();
@@ -397,6 +397,12 @@ const DeveloperDashboard = () => {
         </div>
 
         <div className="pm-nav-links">
+          <button
+            className="pm-nav-link"
+            onClick={() => router.push("/")}
+          >
+            <span className="nav-icon">🏠</span> Home
+          </button>
           <button
             className={`pm-nav-link ${!showLeaveForm && !showActivitySection ? "active" : ""}`}
             onClick={() => { setShowLeaveForm(false); setShowActivitySection(false); }}

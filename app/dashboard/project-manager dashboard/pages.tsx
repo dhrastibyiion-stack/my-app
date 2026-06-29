@@ -195,12 +195,6 @@ const ProjectManagerDashboard = () => {
 
         <div className="pm-nav-links">
           <button
-            className="pm-nav-link"
-            onClick={() => router.push("/")}
-          >
-            <span className="nav-icon">🏠</span> Home
-          </button>
-          <button
             className={activeSection === "projects" ? "pm-nav-link active" : "pm-nav-link"}
             onClick={() => setActiveSection("projects")}
           >
@@ -552,7 +546,7 @@ const ProjectManagerDashboard = () => {
                       <th>Requester</th>
                       <th>Type</th>
                       <th>Duration</th>
-                      <th>Reason</th>
+                      <th>Reason</th> 
                       <th>Status</th>
                       <th style={{ width: "180px" }}>Actions</th>
                     </tr>
