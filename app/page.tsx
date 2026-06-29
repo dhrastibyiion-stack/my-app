@@ -1,65 +1,105 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "./context/auth";
+import { useHomeStats } from "../hooks/useHomeStats";
+import { HomeStatsSkeleton, HomeFeaturesSkeleton } from "./components/home-stats-skeleton";
+
+import "./home-hero.css";
+
+// Note: For metadata in app router, you may need to export from layout.tsx or use a route segment config
+// This page uses 'use client' so metadata export won't work here
+
+const roleToRoute: Record<string, string> = {
+  admin: "/admin-dashboard",
+  projectManager: "/pm-dashboard",
+  dev: "/dev-dashboard",
+};
+
+const HomePage: React.FC = () => {
+  const router = useRouter();
+  const { user, role } = useAuth();
+  const { data: stats, isLoading } = useHomeStats();
+
+  useEffect(() => {
+    if (user && role) {
+      const dashboardRoute = roleToRoute[role] || "/dev-dashboard";
+      router.replace(dashboardRoute);
+    }
+  }, [user, role, router]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="home-light">
+
+      {/* HERO */}
+      <div className="home-hero-wrap">
+        <div className="home-hero">
+          <div className="home-hero-text">
+            <div className="home-hero-badge">
+              <span className="home-hero-badge-dot" />
+              Graduation Final Year Project
+            </div>
+
+            <h1 className="home-hero-title">Smarter Tasks</h1>
+            <p className="home-hero-subtitle">
+              Manage pending & completed tasks in one place—with role-based
+              dashboards for Admin, Project Manager, and Developer.
+            </p>
+
+            <div className="home-hero-actions">
+              <button
+                type="button"
+                className="home-btn home-btn-primary"
+                onClick={() => router.push("/signin")}
+              >
+                Get started
+                <span aria-hidden>→</span>
+              </button>
+            </div>
+
+            {/* Dynamic Stats from API */}
+            {isLoading ? (
+              <HomeStatsSkeleton />
+            ) : stats ? (
+              <div className="home-hero-stats">
+                <div className="home-stat">
+                  <strong>{stats.totalTasks}</strong>
+                  <span>Total tasks across all projects</span>
+                </div>
+                <div className="home-stat">
+                  <strong>{stats.totalProjects}</strong>
+                  <span>Active projects</span>
+                </div>
+                <div className="home-stat">
+                  <strong>{stats.completionRate}%</strong>
+                  <span>Team completion rate</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Features Section */}
+          {isLoading ? (
+            <HomeFeaturesSkeleton />
+          ) : (
+            <div className="home-feature-grid">
+              <div className="home-feature">
+                <h3>📊 One dashboard for everything</h3>
+                <p>Pending & completed tasks with a clean, consistent UI.</p>
+                <p className="home-feature-stat">{stats?.activeTasks || 0} active tasks</p>
+              </div>
+              <div className="home-feature">
+                <h3>👥 Role-based views</h3>
+                <p>Admin, Project Manager, and Developer dashboards tailored to you.</p>
+                <p className="home-feature-stat">{stats?.teamMembers || 0} team members</p>
+              </div>
+            </div>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
-}
+};
+
+export default HomePage;
